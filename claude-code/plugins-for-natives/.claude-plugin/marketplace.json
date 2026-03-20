@@ -1,0 +1,75 @@
+{
+  "name": "team-attention-plugins",
+  "owner": {
+    "name": "Team Attention",
+    "url": "https://github.com/team-attention"
+  },
+  "description": "Claude Code plugins for power users by Team Attention",
+  "plugins": [
+    {
+      "name": "agent-council",
+      "description": "Collect and synthesize opinions from multiple AI agents (Gemini, GPT, Codex)",
+      "source": "./plugins/agent-council"
+    },
+    {
+      "name": "clarify",
+      "description": "Three lenses for clarity: vague requirements to specs, strategy blind spots via Known/Unknown quadrants, and content vs form leverage analysis",
+      "source": "./plugins/clarify"
+    },
+    {
+      "name": "interactive-review",
+      "description": "Interactive markdown review with web UI for visual plan/document approval",
+      "source": "./plugins/interactive-review"
+    },
+    {
+      "name": "say-summary",
+      "description": "Speaks a short summary of Claude's response using macOS TTS (Korean/English)",
+      "source": "./plugins/say-summary"
+    },
+    {
+      "name": "youtube-digest",
+      "description": "Summarize YouTube videos with transcript, insights, Korean translation, and quizzes",
+      "source": "./plugins/youtube-digest"
+    },
+    {
+      "name": "google-calendar",
+      "description": "Multi-account Google Calendar integration with parallel querying and conflict detection",
+      "source": "./plugins/google-calendar"
+    },
+    {
+      "name": "session-wrap",
+      "description": "Session wrap-up workflow with multi-agent analysis for documentation, automation, learning, and follow-up",
+      "source": "./plugins/session-wrap"
+    },
+    {
+      "name": "dev",
+      "description": "Developer workflow tools: community scanning, technical decision-making",
+      "source": "./plugins/dev"
+    },
+    {
+      "name": "kakaotalk",
+      "description": "Send and read KakaoTalk messages on macOS using Accessibility API",
+      "source": "./plugins/kakaotalk"
+    },
+    {
+      "name": "doubt",
+      "description": "Force Claude to re-validate when you have doubts (!doubt)",
+      "source": "./plugins/doubt"
+    },
+    {
+      "name": "gmail",
+      "description": "Multi-account Gmail integration - read, search, send, and manage emails with 5-step sending workflow",
+      "source": "./plugins/gmail"
+    },
+    {
+      "name": "team-assemble",
+      "description": "Dynamically assemble expert agent teams for complex tasks using Claude Code's agent teams feature",
+      "source": "./plugins/team-assemble"
+    },
+    {
+      "name": "podcast",
+      "description": "Generate Korean podcast episodes from any source (URLs, tweets, articles) with OpenAI TTS and YouTube auto-upload",
+      "source": "./plugins/podcast"
+    }
+  ]
+}

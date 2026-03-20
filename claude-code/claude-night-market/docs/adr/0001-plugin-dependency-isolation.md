@@ -1,0 +1,201 @@
+# ADR-0001: Plugin Dependency Isolation
+
+**Date**: 2024-12-14
+**Status**: Accepted
+**Deciders**: Claude Night Market maintainers
+
+## Context
+
+The plugin ecosystem initially used a shared extension registry
+(`/plugins/abstract/src/extension-registry/`) to enable communication between
+plugins. This created tight coupling through shared Python dependencies,
+leading to:
+
+- Version conflicts between plugins
+- Deployment complexity
+- Inability to install/remove plugins independently
+- Cascading failures when shared code changed
+
+## Decision
+
+We have decided to remove the shared extension registry
+and adopt a plugin isolation pattern.
+Under this pattern, each plugin detects other plugins at runtime via filesystem
+checks and enhances its functionality only when those dependencies are
+available. If dependencies are missing,
+the plugin must degrade gracefully
+and continue to operate using its internal logic.
+All optional integrations must be documented clearly so users
+and other plugins understand the available enhancements.
+
+### Exception: leyline (intentional)
+
+`leyline` is the one intentional exception:
+it is a shared infrastructure plugin that provides reusable building blocks
+(e.g., token estimation,
+quota tracking) intended to be imported by other plugins.
+Any import of `leyline` must be optional,
+typically guarded with a try/except ImportError block,
+and must provide a safe secondary behavior so the consumer plugin still loads
+and runs without leyline installed.
+
+## Architecture
+
+### Before (Shared Registry)
+
+```mermaid
+flowchart TB
+    subgraph Plugins
+        A[Abstract Plugin]
+        S[Sanctum Plugin]
+    end
+
+    subgraph SharedCode["Shared Python Code"]
+        ER[extension-registry]
+    end
+
+    A <-->|"Uses Shared"| ER
+    S <-->|"Uses Shared"| ER
+
+    style ER fill:#f66,stroke:#333
+    style SharedCode fill:#fdd,stroke:#c33
+```
+
+**Problem**: Tight coupling through shared dependencies causes version
+conflicts and cascading failures.
+
+### After (Plugin Isolation)
+
+```mermaid
+flowchart TB
+    subgraph Plugins
+        A[Abstract Plugin]
+        S[Sanctum Plugin]
+        C[Conservation Plugin]
+    end
+
+    A -.->|"Detects at runtime"| S
+    A -.->|"Detects at runtime"| C
+    S -.->|"Detects at runtime"| A
+    S -.->|"Detects at runtime"| C
+
+    style A fill:#9f9,stroke:#333
+    style S fill:#9f9,stroke:#333
+    style C fill:#9f9,stroke:#333
+```
+
+**Solution**: Plugins detect each other at runtime with graceful default
+behaviors when dependencies are missing.
+
+## Implementation Pattern
+
+```mermaid
+sequenceDiagram
+    participant P as Plugin A
+    participant FS as Filesystem
+    participant D as Plugin B (optional)
+
+    P->>FS: Check if Plugin B exists
+    alt Plugin B available
+        FS-->>P: Plugin found
+        P->>D: Import enhancement
+        D-->>P: Enhanced result
+    else Plugin B missing
+        FS-->>P: Not found
+        P->>P: Use default logic
+    end
+```
+
+### 1. Detection
+```python
+def is_plugin_available(plugin_name: str) -> bool:
+    """Check if a plugin is installed"""
+    plugin_path = Path.home() / ".claude" / "plugins" / plugin_name
+    return plugin_path.exists() and (plugin_path / "plugin.json").exists()
+```
+
+### 2. Optional Enhancement
+```python
+def enhance_with_plugin(data: dict) -> dict:
+    """Enhance data using other plugins if available"""
+    if is_plugin_available("other-plugin"):
+        try:
+            from other_plugin import enhancement
+            return enhancement.process(data)
+        except ImportError:
+            pass  # Plugin exists but functionality unavailable
+
+    # Default behavior
+    return basic_process(data)
+```
+
+### 3. Service Provider Pattern
+
+```mermaid
+flowchart LR
+    subgraph Provider["Conservation Plugin"]
+        R1[ServiceRegistry]
+        O[optimize_function]
+    end
+
+    subgraph Consumer["Other Plugin"]
+        R2[ServiceRegistry]
+        C[Consumer Code]
+    end
+
+    O -->|register| R1
+    R1 -.->|shared registry| R2
+    R2 -->|get_service| C
+
+    style Provider fill:#e7f3ff,stroke:#0066cc
+    style Consumer fill:#fff3e7,stroke:#cc6600
+```
+
+```python
+# Conservation plugin provides a service
+registry = ServiceRegistry()
+registry.register_service("optimize", optimize_function)
+
+# Other plugins discover and use it
+registry = ServiceRegistry()
+optimize = registry.get_service("optimize")
+if optimize:
+    result = optimize(content)
+```
+
+## Consequences
+
+This architectural shift makes plugins self-contained and independent,
+as they no longer share Python dependencies and can be installed
+or removed without affecting others.
+Graceful degradation ensures that plugins remain functional even when optional
+dependencies are missing.
+While this approach requires slightly more boilerplate for detection
+and each plugin must implement its own default logic,
+it results in a version-safe ecosystem that is better documented
+and easier to maintain.
+
+## Migration Guide
+
+To migrate plugins from the old shared registry,
+first remove any imports from `extension-registry`
+and implement the runtime detection pattern.
+You must then add internal default behaviors for missing dependencies
+and document these optional integration points.
+Finally, verify the plugin's operation both with
+and without its optional dependencies to ensure stability.
+
+## Documentation Requirements
+
+Each plugin must document its optional dependencies
+and the enhanced features they provide.
+It is also necessary to describe the default behavior of the plugin when these
+dependencies are unavailable
+and define the integration points that allow other plugins to detect its
+capabilities.
+
+## Related
+
+- `docs/guides/plugin-dependency-pattern.md` - Detailed implementation guide
+- `plugins/abstract/examples/sanctum_integration_example.py`
+- `plugins/sanctum/examples/abstract_integration_example.py`

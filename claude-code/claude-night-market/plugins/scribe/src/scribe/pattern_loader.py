@@ -1,0 +1,295 @@
+"""Language-aware pattern loading for slop detection."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+try:
+    import yaml
+except ImportError:
+    yaml = None  # type: ignore[assignment]
+
+# Default language
+DEFAULT_LANGUAGE = "en"
+
+# Supported languages
+SUPPORTED_LANGUAGES = {"en", "de", "fr", "es", "pt", "it"}
+
+# Language-specific scoring calibration
+# Adjusts sensitivity based on cultural norms (1.0 = English baseline)
+LANGUAGE_CALIBRATION: dict[str, float] = {
+    "en": 1.0,  # Baseline
+    "de": 0.85,  # German: formal register more accepted
+    "fr": 0.80,  # French: literary flourishes culturally valued
+    "es": 0.85,  # Spanish: formal transitions standard in academic writing
+    "pt": 0.85,  # Portuguese: similar to Spanish academic norms
+    "it": 0.80,  # Italian: literary style culturally valued
+}
+
+# Data directory
+DATA_DIR = Path(__file__).parent.parent.parent / "data" / "languages"
+
+
+def load_language_patterns(language: str = DEFAULT_LANGUAGE) -> dict[str, Any]:
+    """Load slop patterns for a specific language.
+
+    Args:
+        language: ISO 639-1 language code (en, de, fr, es, pt, it).
+
+    Returns:
+        Dictionary of pattern tiers and categories.
+
+    Raises:
+        ValueError: If language is not supported.
+        FileNotFoundError: If pattern file is missing.
+    """
+    if language not in SUPPORTED_LANGUAGES:
+        raise ValueError(
+            f"Unsupported language: {language}. "
+            f"Supported: {', '.join(sorted(SUPPORTED_LANGUAGES))}"
+        )
+
+    pattern_file = DATA_DIR / f"{language}.yaml"
+    if not pattern_file.exists():
+        raise FileNotFoundError(f"Pattern file not found: {pattern_file}")
+
+    if yaml is None:
+        raise ImportError(
+            "pyyaml is required to load language patterns. "
+            "Install it with: pip install pyyaml"
+        )
+
+    with open(pattern_file, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def get_tier1_words(patterns: dict[str, Any]) -> list[str]:
+    """Extract all tier 1 words from loaded patterns."""
+    tier1 = patterns.get("tier1", {})
+    words: list[str] = []
+    for category in tier1.values():
+        if isinstance(category, list):
+            words.extend(category)
+    return words
+
+
+def get_tier2_words(patterns: dict[str, Any]) -> list[str]:
+    """Extract all tier 2 words from loaded patterns."""
+    tier2 = patterns.get("tier2", {})
+    words: list[str] = []
+    for category in tier2.values():
+        if isinstance(category, list):
+            words.extend(category)
+    return words
+
+
+def get_phrase_patterns(patterns: dict[str, Any]) -> list[dict[str, Any]]:
+    """Extract phrase patterns with scores from loaded patterns."""
+    phrases = patterns.get("phrases", {})
+    result: list[dict[str, Any]] = []
+    for category_name, category_data in phrases.items():
+        if isinstance(category_data, dict):
+            score = category_data.get("score", 2)
+            for pattern in category_data.get("patterns", []):
+                result.append(
+                    {"pattern": pattern, "score": score, "category": category_name}
+                )
+    return result
+
+
+def detect_language(text: str) -> str:
+    """Simple language detection based on common function words.
+
+    Uses frequency of common function words to determine language.
+    Falls back to English if detection confidence is low.
+
+    Args:
+        text: Text to analyze.
+
+    Returns:
+        ISO 639-1 language code.
+    """
+    text_lower = text.lower()
+    words = text_lower.split()
+    word_set = set(words)
+
+    # Common function words per language
+    markers: dict[str, set] = {
+        "en": {
+            "the",
+            "is",
+            "are",
+            "was",
+            "were",
+            "have",
+            "has",
+            "been",
+            "will",
+            "would",
+            "could",
+            "should",
+            "this",
+            "that",
+            "with",
+            "from",
+        },
+        "de": {
+            "der",
+            "die",
+            "das",
+            "ist",
+            "sind",
+            "war",
+            "haben",
+            "hat",
+            "wird",
+            "werden",
+            "ein",
+            "eine",
+            "mit",
+            "und",
+            "für",
+            "auf",
+        },
+        "fr": {
+            "le",
+            "la",
+            "les",
+            "est",
+            "sont",
+            "avec",
+            "dans",
+            "pour",
+            "une",
+            "des",
+            "sur",
+            "qui",
+            "que",
+            "pas",
+        },
+        "es": {
+            "el",
+            "la",
+            "los",
+            "las",
+            "es",
+            "son",
+            "con",
+            "para",
+            "una",
+            "del",
+            "por",
+            "que",
+            "como",
+        },
+        "pt": {
+            "o",
+            "a",
+            "os",
+            "as",
+            "é",
+            "são",
+            "foi",
+            "tem",
+            "com",
+            "para",
+            "uma",
+            "dos",
+            "por",
+            "que",
+            "como",
+            "não",
+        },
+        "it": {
+            "il",
+            "la",
+            "le",
+            "gli",
+            "è",
+            "sono",
+            "con",
+            "per",
+            "una",
+            "del",
+            "che",
+            "non",
+            "più",
+            "anche",
+            "questo",
+            "nella",
+        },
+    }
+
+    scores: dict[str, int] = {}
+    for lang, lang_markers in markers.items():
+        overlap = word_set & lang_markers
+        scores[lang] = len(overlap)
+
+    if not scores:
+        return DEFAULT_LANGUAGE
+
+    best_lang = max(scores, key=lambda k: scores[k])
+    # Only return non-English if it has significantly more markers
+    if best_lang != "en" and scores[best_lang] > scores.get("en", 0):
+        return best_lang
+
+    return DEFAULT_LANGUAGE
+
+
+def get_calibration_factor(language: str) -> float:
+    """Return the scoring calibration factor for a language.
+
+    A factor < 1.0 reduces sensitivity for languages where formal or
+    literary register is culturally more accepted than in English.
+
+    Args:
+        language: ISO 639-1 language code.
+
+    Returns:
+        Calibration multiplier (1.0 = English baseline).
+    """
+    return LANGUAGE_CALIBRATION.get(language, 1.0)
+
+
+def get_all_language_patterns(languages: list[str] | None = None) -> dict[str, dict]:
+    """Load patterns for multiple languages at once.
+
+    Args:
+        languages: List of ISO 639-1 language codes to load.
+            Defaults to all supported languages when None.
+
+    Returns:
+        Mapping of language code to its loaded pattern dictionary.
+        Unsupported or missing languages are silently skipped.
+    """
+    if languages is None:
+        languages = sorted(SUPPORTED_LANGUAGES)
+
+    result: dict[str, dict] = {}
+    for lang in languages:
+        if lang not in SUPPORTED_LANGUAGES:
+            continue
+        try:
+            result[lang] = load_language_patterns(lang)
+        except FileNotFoundError:
+            continue
+    return result
+
+
+LANGUAGE_NAMES: dict[str, str] = {
+    "de": "German",
+    "en": "English",
+    "es": "Spanish",
+    "fr": "French",
+    "it": "Italian",
+    "pt": "Portuguese",
+}
+
+
+def list_supported_languages() -> list[dict[str, str]]:
+    """List all supported languages with their names."""
+    return [
+        {"code": code, "name": LANGUAGE_NAMES.get(code, code)}
+        for code in sorted(SUPPORTED_LANGUAGES)
+    ]

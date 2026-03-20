@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp -r /home/mli/.claude/plugins/marketplaces/claude-plugins-official/plugins/* /home/mli/micstec_skills/claude-code/)",
+      "Bash(cp -r /home/mli/.claude/plugins/marketplaces/claude-plugins-official/external_plugins/* /home/mli/micstec_skills/claude-code/)",
+      "Bash(gh search:*)",
+      "Bash(git clone:*)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); [print\\(f''''{x[\"\"stargazersCount\"\"]:>6} | {x[\"\"fullName\"\"]} | {x[\"\"description\"\"][:80]}''''\\) for x in d]\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); [print\\(f''''{x[stargazersCount]:>6} | {x[fullName]} | {x[description][:80]}''''\\) for x in d]\")",
+      "Bash(du -sh /home/mli/micstec_skills/*/)",
+      "Bash(ls -d /home/mli/micstec_skills/*/ /home/mli/micstec_skills/*/*/)"
+    ]
+  }
+}

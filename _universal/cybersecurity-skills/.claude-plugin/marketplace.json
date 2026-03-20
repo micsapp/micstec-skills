@@ -1,0 +1,37 @@
+{
+  "name": "anthropic-cybersecurity-skills",
+  "owner": {
+    "name": "mukul975",
+    "email": "mukul975@users.noreply.github.com"
+  },
+  "metadata": {
+    "description": "607+ cybersecurity skills for AI agents and security practitioners covering web security, pentesting, forensics, threat intelligence, cloud security, and more.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "cybersecurity-skills",
+      "source": "./",
+      "description": "607+ cybersecurity skills covering web security, pentesting, DFIR, threat intelligence, cloud security, malware analysis, and more.",
+      "version": "1.0.0",
+      "author": {
+        "name": "mukul975"
+      },
+      "license": "Apache-2.0",
+      "keywords": [
+        "cybersecurity",
+        "pentesting",
+        "forensics",
+        "threat-intelligence",
+        "cloud-security",
+        "malware-analysis",
+        "incident-response",
+        "zero-trust",
+        "devsecops"
+      ],
+      "category": "security",
+      "homepage": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+      "repository": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills"
+    }
+  ]
+}

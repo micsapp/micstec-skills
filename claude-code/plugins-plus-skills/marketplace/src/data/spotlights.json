@@ -1,0 +1,56 @@
+{
+  "week": "2026-W12",
+  "title": "Killer Skill of the Week",
+  "spotlight": {
+    "pluginSlug": "executive-assistant-skills",
+    "headline": "The AI skills that fully replaced a $4k/mo executive assistant",
+    "whyKiller": "Research meeting attendees, gather email history, create meeting briefs, and manage action items via Todoist — the complete EA workflow automated by Auth0's former VP of Marketing/Growth.",
+    "author": "Martin Gontovnikas",
+    "authorGithub": "mgonto",
+    "grade": "A",
+    "skillCount": 5,
+    "category": "business-tools",
+    "link": "/plugins/executive-assistant-skills",
+    "quote": "These skills fully replaced my human executive assistant."
+  },
+  "hallOfFame": [
+    {
+      "week": "2026-W11",
+      "pluginSlug": "skill-creator",
+      "headline": "The meta-tool that builds and grades other skills",
+      "author": "Jeremy Longshore",
+      "authorGithub": "jeremylongshore",
+      "grade": "A",
+      "skillCount": 1,
+      "category": "skill-enhancers",
+      "link": "/plugins/skill-creator"
+    },
+    {
+      "week": "2026-W11",
+      "pluginSlug": "cursor-pack",
+      "headline": "30 skills that make Cursor actually intelligent",
+      "author": "Jeremy Longshore",
+      "authorGithub": "jeremylongshore",
+      "grade": "A",
+      "skillCount": 30,
+      "category": "saas-packs",
+      "link": "/plugins/cursor-pack"
+    },
+    {
+      "week": "2026-W11",
+      "pluginSlug": "crypto-portfolio-tracker",
+      "headline": "Professional crypto portfolio tracking with real-time PnL",
+      "author": "Jeremy Longshore",
+      "authorGithub": "jeremylongshore",
+      "grade": "A",
+      "skillCount": 5,
+      "category": "crypto",
+      "link": "/plugins/crypto-portfolio-tracker"
+    }
+  ],
+  "meta": {
+    "version": "2.0.0",
+    "lastUpdated": "2026-03-15",
+    "curatedBy": "Jeremy Longshore"
+  }
+}

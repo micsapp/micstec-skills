@@ -1,0 +1,10 @@
+{
+  "default": true,
+  "MD013": false,
+  "MD033": {
+    "allowed_elements": ["h1", "h4", "p", "a", "img", "hr", "br", "div"]
+  },
+  "MD059": false,
+  "MD041": { "front_matter_title": ".*" },
+  "MD025": false
+}
